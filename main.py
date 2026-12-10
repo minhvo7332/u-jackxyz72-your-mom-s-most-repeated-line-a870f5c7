@@ -14,7 +14,24 @@ OUT_DIR = "/output"
 OUT_PATH = os.path.join(OUT_DIR, "entry.txt")
 
 
+def validate_line(line: str) -> None:
+    """House gate: the entry must be a non-empty single line of 1-200 chars.
+
+    Fail loudly (non-zero exit) instead of writing an entry that would
+    be rejected downstream.
+    """
+    if not line:
+        raise SystemExit("error: entry line is empty")
+    if "\n" in line or "\r" in line:
+        raise SystemExit("error: entry line must be a single line")
+    if not 1 <= len(line) <= 200:
+        raise SystemExit(
+            f"error: entry line is {len(line)} chars, must be 1-200 chars"
+        )
+
+
 def main() -> None:
+    validate_line(LINE)
     os.makedirs(OUT_DIR, exist_ok=True)
     # Write exactly the line: no trailing newline, no extra whitespace.
     with open(OUT_PATH, "w", encoding="utf-8", newline="") as f:
